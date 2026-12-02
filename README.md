@@ -9,8 +9,6 @@
 Log Gazer is a simple log file viewer that can highlight log lines based on certain keywords (FATAL, ERROR, WARN, INFO, DEBUG, TRACE) that are commonly used from various log systems.
 In addition, it can also format JSON logs in case one needs to be parse them.
 
-Tagged nine times since September 2024, with binaries published for five of those; 1.3.0 landed on 2026-09-16 after a week of bug fixes. The 39 tests cover highlighting, JSON formatting, file loading and window state, and assert real output.
-
 ## Features
 - Opens regular files, ZIP-Files (*.zip), TAR files (*.tar) and GZ files (*.gz, *.tar.gz, *.tgz) directly
 - Detects various log levels (TRACE, DEBUG, INFO, WARN, ERROR, FATAL) and highlights log lines accordingly for easy visual parsing
