@@ -1,10 +1,9 @@
 # Log Gazer (with JSON Log Support)
 
-![GitHub](https://img.shields.io/github/license/osslabz/log-gazer)
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/osslabz/log-gazer/build-on-push.yml?branch=dev&label=build&logo=git)
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/osslabz/log-gazer/release.yml?branch=dev&label=release&logo=semanticrelease)
+[![License](https://img.shields.io/github/license/osslabz/log-gazer)](LICENSE)
+[![Build](https://img.shields.io/github/actions/workflow/status/osslabz/log-gazer/build-on-push.yml?branch=dev&label=build&logo=git)](https://github.com/osslabz/log-gazer/actions/workflows/build-on-push.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/osslabz/log-gazer)](https://github.com/osslabz/log-gazer/releases/latest)
-![GitHub Downloads](https://img.shields.io/github/downloads/osslabz/log-gazer/total)
+[![Downloads](https://img.shields.io/github/downloads/osslabz/log-gazer/total)](https://github.com/osslabz/log-gazer/releases)
 
 Log Gazer is a simple log file viewer that can highlight log lines based on certain keywords (FATAL, ERROR, WARN, INFO, DEBUG, TRACE) that are commonly used from various log systems.
 In addition, it can also format JSON logs in case one needs to be parse them.
