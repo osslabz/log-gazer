@@ -6,7 +6,7 @@ This document explains the Maven build configuration for log-gazer, detailing th
 
 - **JDK 21** (Temurin or Liberica NIK for native builds). Not a later one: on JDK 24+ Liberica
   NIK reports the image as dynamically linked, so AWT loads `libawt_lwawt.dylib` next to the
-  binary and the macOS app dies on start (F-27). JavaFX stays on the 21 line for the same
+  binary and the macOS app dies on start. JavaFX stays on the 21 line for the same
   reason; its 25 class files need Java 23+.
 - **Maven 3.9+**
 
@@ -165,8 +165,9 @@ A release is dispatched on `dev` (Actions -> release -> Run workflow, optionally
 explicit `releaseVersion`). The workflow runs `release:prepare`, which verifies the build,
 commits and tags the version and pushes `dev`; four runners then build the native binary from
 that tag and smoke-test it with `--version`; the GitHub release is created with all four
-archives once every leg has uploaded one; finally `main` fast-forwards to the tag. No Maven
-artifact is released: `release:perform` never runs.
+archives once every leg has uploaded one; finally `main` fast-forwards to the tag.
+
+No Maven artifact is released: `release:perform` never runs.
 
 If a native leg fails, the tag and version commits are already pushed but `build-next-snapshot`
 never runs: publish the next snapshot by dispatching `build-on-push` on `dev` by hand.
