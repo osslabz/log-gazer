@@ -5,15 +5,13 @@
 [![GitHub Release](https://img.shields.io/github/v/release/osslabz/log-gazer)](https://github.com/osslabz/log-gazer/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/osslabz/log-gazer/total)](https://github.com/osslabz/log-gazer/releases)
 
-Log Gazer is a simple log file viewer that can highlight log lines based on certain keywords (FATAL, ERROR, WARN, INFO, DEBUG, TRACE) that are commonly used from various log systems.
-In addition, it can also format JSON logs in case one needs to be parse them.
+Log Gazer is a desktop log viewer. It highlights log lines by level and pretty-prints JSON log lines, even when the file as a whole is not valid JSON.
 
 ## Features
-- Opens regular files, ZIP-Files (*.zip), TAR files (*.tar) and GZ files (*.gz, *.tar.gz, *.tgz) directly
-- Detects various log levels (TRACE, DEBUG, INFO, WARN, ERROR, FATAL) and highlights log lines accordingly for easy visual parsing
-- Can process JSON log files, even if the whole file is not valid JSON (but the log line is).
+- Opens plain files, ZIP files (`*.zip`), TAR files (`*.tar`) and GZ files (`*.gz`, `*.tar.gz`, `*.tgz`) directly
+- Detects the log levels TRACE, DEBUG, INFO, WARN, ERROR and FATAL and highlights each line accordingly
 
-## Install
+## Installation
 
 Each release ships one native binary per platform, built with GraalVM native-image. There is no Maven artifact and no JDK is needed to run it.
 
@@ -34,4 +32,4 @@ tar xzf log-gazer-1.3.0-osx-aarch_64.tar.gz
 On Windows the zip holds `log-gazer.exe` in the same layout. `log-gazer --version` prints the version and exits.
 
 ## Limitations
-- The while file is loaded and kept in memory. This viewer is not (yet) optimized for very large files.
+- The whole file is loaded and kept in memory. The viewer is not optimized for very large files.
