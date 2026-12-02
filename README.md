@@ -33,3 +33,7 @@ On Windows the zip holds `log-gazer.exe` in the same layout. `log-gazer --versio
 
 ## Limitations
 - The whole file is loaded and kept in memory. The viewer is not optimized for very large files.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
