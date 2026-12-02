@@ -1,11 +1,11 @@
-# Log Gazer (with JSON Log Support)
+# Log Gazer
 
 [![License](https://img.shields.io/github/license/osslabz/log-gazer)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/osslabz/log-gazer/build-on-push.yml?branch=dev&label=build&logo=git)](https://github.com/osslabz/log-gazer/actions/workflows/build-on-push.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/osslabz/log-gazer)](https://github.com/osslabz/log-gazer/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/osslabz/log-gazer/total)](https://github.com/osslabz/log-gazer/releases)
 
-Log Gazer is a desktop log viewer. It highlights log lines by level and pretty-prints JSON log lines, even when the file as a whole is not valid JSON.
+Log Gazer is a desktop log viewer. It highlights log lines by level and formats JSON log lines, even when the file as a whole is not valid JSON.
 
 ## Features
 - Opens plain files, ZIP files (`*.zip`), TAR files (`*.tar`) and GZ files (`*.gz`, `*.tar.gz`, `*.tgz`) directly
