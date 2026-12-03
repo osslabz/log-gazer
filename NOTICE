@@ -1,0 +1,189 @@
+log-gazer
+
+The native binaries on the GitHub releases of log-gazer contain the third-party
+components below. Each is used under the license named in its entry. The license
+texts ship in licenses/ next to the binary.
+
+JavaFX
+  Coordinates: org.openjfx:javafx-base, org.openjfx:javafx-graphics, org.openjfx:javafx-controls
+  License: GPL-2.0 with the Classpath Exception
+  Copyright: files distributed by Oracle America, Inc. and/or its affiliates
+  Source: https://openjdk.java.net/projects/openjfx/
+  License text: licenses/runtime
+
+Liberica Native Image Kit for Java 21 (jdk+fx)
+  The OpenJDK class library and GraalVM Native Image, compiled into the binary.
+  License: GPL-2.0 with the Classpath Exception
+  Copyright: files distributed by Oracle America, Inc. and/or its affiliates
+  Source: https://github.com/bell-sw/LibericaNIK/releases
+  License text: licenses/runtime
+  licenses/runtime holds the distribution's own license files (LICENSE and
+  LICENSE_NATIVEIMAGE.txt) and legal/ for java.base, java.desktop, java.xml,
+  javafx.base, javafx.graphics and javafx.controls, with the notices for the
+  third-party code those modules contain.
+
+RichTextFX
+  Coordinates: org.fxmisc.richtext:richtextfx
+  License: BSD-2-Clause
+  Copyright (c) 2013-2023, Tomas Mikula and contributors
+  Source: https://github.com/FXMisc/RichTextFX
+  License text: licenses/RichTextFX-BSD-2-Clause.txt
+
+ReactFX
+  Coordinates: org.reactfx:reactfx
+  License: BSD-2-Clause
+  Copyright (c) 2013-2014, Tomas Mikula
+  Source: https://github.com/TomasMikula/ReactFX
+  License text: licenses/ReactFX-BSD-2-Clause.txt
+
+UndoFX
+  Coordinates: org.fxmisc.undo:undofx
+  License: BSD-2-Clause
+  Copyright (c) 2014, TomasMikula
+  Source: https://github.com/FXMisc/UndoFX
+  License text: licenses/UndoFX-BSD-2-Clause.txt
+
+Flowless
+  Coordinates: org.fxmisc.flowless:flowless
+  License: BSD-2-Clause
+  Copyright (c) 2014, TomasMikula
+  Source: https://github.com/FXMisc/Flowless
+  License text: licenses/Flowless-BSD-2-Clause.txt
+
+WellBehavedFX
+  Coordinates: org.fxmisc.wellbehaved:wellbehavedfx
+  License: BSD-2-Clause
+  Copyright (c) 2014, TomasMikula
+  Source: https://github.com/FXMisc/WellBehavedFX
+  License text: licenses/WellBehavedFX-BSD-2-Clause.txt
+
+Apache Commons Compress
+  Coordinates: org.apache.commons:commons-compress
+  License: Apache-2.0
+  License text: licenses/Apache-2.0.txt
+  Source: https://commons.apache.org/proper/commons-compress/
+  NOTICE of the library:
+
+    Apache Commons Compress
+    Copyright 2002-2025 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+Apache Commons Codec
+  Coordinates: commons-codec:commons-codec
+  License: Apache-2.0
+  License text: licenses/Apache-2.0.txt
+  Source: https://commons.apache.org/proper/commons-codec/
+  NOTICE of the library:
+
+    Apache Commons Codec
+    Copyright 2002-2025 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+Apache Commons IO
+  Coordinates: commons-io:commons-io
+  License: Apache-2.0
+  License text: licenses/Apache-2.0.txt
+  Source: https://commons.apache.org/proper/commons-io/
+  NOTICE of the library:
+
+    Apache Commons IO
+    Copyright 2002-2025 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+Apache Commons Lang
+  Coordinates: org.apache.commons:commons-lang3
+  License: Apache-2.0
+  License text: licenses/Apache-2.0.txt
+  Source: https://commons.apache.org/proper/commons-lang/
+  NOTICE of the library:
+
+    Apache Commons Lang
+    Copyright 2001-2026 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+
+Jackson
+  Coordinates: com.fasterxml.jackson.core:jackson-core, com.fasterxml.jackson.core:jackson-databind, com.fasterxml.jackson.core:jackson-annotations
+  License: Apache-2.0
+  License text: licenses/Apache-2.0.txt
+  Source: https://github.com/FasterXML/jackson-core, https://github.com/FasterXML/jackson-databind, https://github.com/FasterXML/jackson-annotations
+  NOTICE of jackson-core, which covers the other two as well:
+
+    # Jackson JSON processor
+
+    Jackson is a high-performance, Free/Open Source JSON processing library.
+    It was originally written by Tatu Saloranta (tatu.saloranta@iki.fi), and has
+    been in development since 2007.
+    It is currently developed by a community of developers.
+
+    ## Copyright
+
+    Copyright 2007-, Tatu Saloranta (tatu.saloranta@iki.fi)
+
+    ## Licensing
+
+    Jackson 2.x core and extension components are licensed under Apache License 2.0
+    To find the details that apply to this artifact see the accompanying LICENSE file.
+
+    ## Credits
+
+    A list of contributors may be found from CREDITS(-2.x) file, which is included
+    in some artifacts (usually source distributions); but is always available
+    from the source code management (SCM) system project uses.
+
+    ## FastDoubleParser
+
+    jackson-core bundles a shaded copy of FastDoubleParser <https://github.com/wrandelshofer/FastDoubleParser>.
+    That code is available under an MIT license <https://github.com/wrandelshofer/FastDoubleParser/blob/main/LICENSE>
+    under the following copyright.
+
+    Copyright © 2023 Werner Randelshofer, Switzerland. MIT License.
+
+    See FastDoubleParser-LICENSE and also FastDoubleParser-ThirdParty-LICENSE for details of other source code
+    included in FastDoubleParser and the licenses and copyrights that apply to that code.
+
+    ## Schubfach
+
+    jackson-core bundles a copy of the Schubfach number writing code <https://github.com/c4f7fcce9cb06515/Schubfach>.
+    That code is available under an MIT license <https://github.com/c4f7fcce9cb06515/Schubfach/blob/master/todec/LICENSE>
+    under the following copyright.
+
+    Copyright 2018-2020 Raffaello Giulietti
+
+    See Schubfach-LICENSE.
+
+FastDoubleParser (bundled in jackson-core)
+  License: MIT, with third-party licenses
+  Copyright (c) 2024 Werner Randelshofer, Switzerland.
+  Source: https://github.com/wrandelshofer/FastDoubleParser
+  License text: licenses/FastDoubleParser-LICENSE.txt
+  License text: licenses/FastDoubleParser-ThirdParty-LICENSE.txt
+
+Schubfach (bundled in jackson-core)
+  License: MIT
+  Copyright 2018-2020 Raffaello Giulietti
+  Source: https://github.com/c4f7fcce9cb06515/Schubfach
+  License text: licenses/Schubfach-LICENSE.txt
+
+SLF4J
+  Coordinates: org.slf4j:slf4j-api
+  License: MIT
+  Copyright (c) 2004-2023 QOS.ch
+  Source: http://www.slf4j.org
+  License text: licenses/SLF4J-MIT.txt
+
+Logback
+  Coordinates: ch.qos.logback:logback-classic, ch.qos.logback:logback-core
+  License: EPL-2.0 OR LGPL-2.1 (used here under EPL-2.0)
+  Copyright (C) 1999-2024, QOS.ch. All rights reserved.
+  Source: https://github.com/qos-ch/logback
+  The source code is available under EPL-2.0 at https://github.com/qos-ch/logback
+  (EPL-2.0 section 3.1(a)).
+  License text: licenses/EPL-2.0.txt
