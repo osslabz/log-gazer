@@ -200,6 +200,22 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then binary=./target/log-gazer.exe; else binary=./target/log-gazer; fi
           "$binary" --version
 
+      - name: archive-notices-check
+        run: |
+          status=0
+          for archive in target/log-gazer*.zip target/log-gazer*.tar.gz; do
+            [ -e "$archive" ] || continue
+            case "$archive" in
+              *.zip) entries=$(jar tf "$archive" | tr -d '\r') ;;
+              *) entries=$(tar -tzf "$archive") ;;
+            esac
+            for required in LICENSE NOTICE; do
+              grep -Eq "^([^/]+/)?$required$" <<<"$entries" || { echo "$archive lacks $required"; status=1; }
+            done
+            grep -Eq '^([^/]+/)?licenses/.' <<<"$entries" || { echo "$archive lacks licenses/"; status=1; }
+          done
+          exit $status
+
       # The archives wait here until every leg has one, so the release never appears with a
       # platform missing.
       - name: upload-archive

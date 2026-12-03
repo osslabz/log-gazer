@@ -133,7 +133,7 @@ These profiles activate when `-Dcreate-os-specific-archive` is passed on the com
 #### maven-assembly-plugin
 **Version**: 3.7.1
 - Creates `.zip` archives
-- Packages `log-gazer*.exe` native binary
+- Packages the `log-gazer*.exe` native binary, plus `LICENSE`, `NOTICE` and `licenses/`
 
 #### create-os-specific-mac
 **Activation**: `create-os-specific-archive` property + non-Windows OS (Linux, macOS)
@@ -141,7 +141,7 @@ These profiles activate when `-Dcreate-os-specific-archive` is passed on the com
 #### maven-assembly-plugin
 **Version**: 3.7.1
 - Creates `.tar.gz` archives
-- Packages the `log-gazer` native binary
+- Packages the `log-gazer` native binary, plus `LICENSE`, `NOTICE` and `licenses/`
 
 **Naming Convention**: `${project.artifactId}-${project.version}-${os.detected.classifier}`
 
@@ -170,7 +170,8 @@ Runs the application using the JavaFX Maven plugin.
 A release is dispatched on `dev` (Actions -> release -> Run workflow, optionally with an
 explicit `releaseVersion`). The workflow runs `release:prepare`, which verifies the build,
 commits and tags the version and pushes `dev`; four runners then build the native binary from
-that tag and smoke-test it with `--version`; the GitHub release is created with all four
+that tag, smoke-test it with `--version` and run `archive-notices-check`, which fails the leg if
+the archive lacks `LICENSE`, `NOTICE` or `licenses/`; the GitHub release is created with all four
 archives once every leg has uploaded one; finally `main` fast-forwards to the tag.
 
 No Maven artifact is released: `release:perform` never runs.
