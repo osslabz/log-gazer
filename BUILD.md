@@ -40,6 +40,12 @@ The following plugins run during the build; most are bound to a standard Maven l
 **Purpose**: Runs the JUnit Jupiter tests under `src/test/java`. Pinned so CI does not depend on the default of the runner's Maven version.
 **Configuration**: The JavaFX tests start the real JavaFX toolkit and open windows, so they need a display; CI runs Maven under `xvfb-run` on Linux.
 
+### maven-dependency-plugin
+**Version**: 3.11.0
+**Lifecycle Phase**: `generate-test-resources`
+**Purpose**: Writes the runtime dependencies to `target/runtime-dependencies.txt`, which `ThirdPartyNoticesTest` checks against `NOTICE`.
+**Rule**: A new runtime dependency needs a `NOTICE` entry (with its `groupId:artifactId`) and a license text in `licenses/`, or that test fails. The runtime module list in the `NOTICE` entry for the Java runtime is kept by hand: code that reaches a new JDK module needs that module's `legal/` directory copied into `licenses/runtime/legal/`.
+
 ### maven-jar-plugin
 **Version**: 3.4.2
 **Lifecycle Phase**: `package`
