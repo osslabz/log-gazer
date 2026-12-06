@@ -169,7 +169,7 @@ jobs:
       # No `cache: maven`: the tag pom carries a unique version, so the key never hits, and the
       # two macOS legs would share one key with no architecture in it (ci-audit 2.5).
       - name: setup-graalvm
-        uses: graalvm/setup-graalvm@60e76998d25690099182b796e99b8804da582d90 # v1.6.10
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
         with:
           distribution: 'liberica'
           # On JDK 24+ Liberica NIK reports the image as dynamically linked, so AWT loads
