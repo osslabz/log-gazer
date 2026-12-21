@@ -55,7 +55,8 @@ jobs:
           distribution: 'liberica'
           # On JDK 24+ Liberica NIK reports the image as dynamically linked, so AWT loads
           # libawt_lwawt.dylib next to the binary and the macOS app dies on start (F-27).
-          java-version: '21'
+          # setup-graalvm misses NIK 21.0.13's four-part asset names (graalvm/setup-graalvm#253).
+          java-version: '21.0.12'
           java-package: 'jdk+fx'
 
       - name: show-paths
