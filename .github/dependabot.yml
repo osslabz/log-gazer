@@ -12,6 +12,10 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      # JavaFX 22+ needs Java 22+, and dev stays on 21 (F-27, BUILD.md); branch build/java-25 carries the bump.
+      - dependency-name: "org.openjfx:*"
+        versions: [">=22"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
