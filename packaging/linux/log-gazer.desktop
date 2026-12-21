@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Log Gazer
+Comment=Log file viewer
+Exec=log-gazer
+Icon=log-gazer
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=net.osslabz.loggazer.LogGazerApp

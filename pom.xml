@@ -164,126 +164,21 @@
             </build>
         </profile>
         <profile>
-            <id>os-specific-archive-windows</id>
+            <id>windows-icon-resource</id>
             <activation>
                 <property>
-                    <name>create-os-specific-archive</name>
+                    <name>windows.icon.res</name>
                 </property>
-                <os>
-                    <family>windows</family>
-                </os>
             </activation>
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>3.8.0</version>
-                        <executions>
-                            <execution>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>single</goal>
-                                </goals>
-                            </execution>
-                        </executions>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
                         <configuration>
-                            <finalName>${project.artifactId}-${project.version}-${os.detected.classifier}</finalName>
-                            <appendAssemblyId>false</appendAssemblyId>
-                            <inlineDescriptors>
-                                <inlineDescriptor>
-                                    <id>compress</id>
-                                    <formats>
-                                        <format>zip</format>
-                                    </formats>
-                                    <fileSets>
-                                        <fileSet>
-                                            <directory>${project.build.directory}</directory>
-                                            <includes>
-                                                <include>log-gazer*.exe</include>
-                                            </includes>
-                                            <outputDirectory>.</outputDirectory>
-                                        </fileSet>
-                                        <fileSet>
-                                            <directory>${project.basedir}/licenses</directory>
-                                            <outputDirectory>licenses</outputDirectory>
-                                        </fileSet>
-                                    </fileSets>
-                                    <files>
-                                        <file>
-                                            <source>${project.basedir}/LICENSE</source>
-                                            <outputDirectory>.</outputDirectory>
-                                        </file>
-                                        <file>
-                                            <source>${project.basedir}/NOTICE</source>
-                                            <outputDirectory>.</outputDirectory>
-                                        </file>
-                                    </files>
-                                </inlineDescriptor>
-                            </inlineDescriptors>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>create-os-specific-mac</id>
-            <activation>
-                <property>
-                    <name>create-os-specific-archive</name>
-                </property>
-                <os>
-                    <family>!windows</family>
-                </os>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>3.8.0</version>
-                        <executions>
-                            <execution>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>single</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <finalName>${project.artifactId}-${project.version}-${os.detected.classifier}</finalName>
-                            <appendAssemblyId>false</appendAssemblyId>
-                            <inlineDescriptors>
-                                <inlineDescriptor>
-                                    <id>compress</id>
-                                    <formats>
-                                        <format>tar.gz</format>
-                                    </formats>
-                                    <fileSets>
-                                        <fileSet>
-                                            <directory>${project.build.directory}</directory>
-                                            <includes>
-                                                <include>log-gazer</include>
-                                            </includes>
-                                            <outputDirectory>.</outputDirectory>
-                                        </fileSet>
-                                        <fileSet>
-                                            <directory>${project.basedir}/licenses</directory>
-                                            <outputDirectory>licenses</outputDirectory>
-                                        </fileSet>
-                                    </fileSets>
-                                    <files>
-                                        <file>
-                                            <source>${project.basedir}/LICENSE</source>
-                                            <outputDirectory>.</outputDirectory>
-                                        </file>
-                                        <file>
-                                            <source>${project.basedir}/NOTICE</source>
-                                            <outputDirectory>.</outputDirectory>
-                                        </file>
-                                    </files>
-                                </inlineDescriptor>
-                            </inlineDescriptors>
+                            <buildArgs combine.children="append">
+                                <buildArg>-H:NativeLinkerOption=${windows.icon.res}</buildArg>
+                            </buildArgs>
                         </configuration>
                     </plugin>
                 </plugins>
@@ -319,13 +214,6 @@
     </profiles>
 
     <build>
-        <extensions>
-            <extension>
-                <groupId>kr.motd.maven</groupId>
-                <artifactId>os-maven-plugin</artifactId>
-                <version>1.7.1</version>
-            </extension>
-        </extensions>
         <pluginManagement>
             <plugins>
                 <!-- Maven binds these by itself, with versions that come from the Maven running

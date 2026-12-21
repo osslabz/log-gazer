@@ -145,18 +145,18 @@ jobs:
       contents: write
 
     steps:
-      # Before download-archive: checkout cleans the workspace. Full history and tags for the
+      # Before download-packages: checkout cleans the workspace. Full history and tags for the
       # fast-forward below, and its token pushes main.
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: download-archives
+      - name: download-packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: archives
-          pattern: archive-*
+          path: packages
+          pattern: package-*
           merge-multiple: true
 
       # --verify-tag: fails rather than creating the tag if the pushed one is missing. A
@@ -169,7 +169,7 @@ jobs:
           TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
-          gh release upload "$TAG" --clobber archives/*
+          gh release upload "$TAG" --clobber packages/*
 
       # main only follows the published tag, and without --force git accepts nothing but a
       # fast-forward. The tag is annotated and a branch cannot point at a tag object. Last, so

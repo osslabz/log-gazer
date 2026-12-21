@@ -7,13 +7,6 @@ This document explains the Maven build configuration for log-gazer, detailing th
 - **JDK 25** (Temurin or Liberica NIK for native builds). JavaFX is on the 27 line, which needs Java 25.
 - **Maven 3.9+**
 
-## Build Extensions
-
-### os-maven-plugin
-**Version**: 1.7.1
-**Purpose**: Detects the operating system and architecture at build time, setting the `os.detected.classifier` property.
-**Usage**: The detected classifier is used by platform-specific assembly profiles to name distribution packages.
-
 ## Pinned Lifecycle Plugins
 
 `pluginManagement` pins maven-clean-plugin 3.5.0, maven-resources-plugin 3.5.0,
@@ -35,7 +28,7 @@ The following plugins run during the build; most are bound to a standard Maven l
 **Version**: 3.5.4 (pinned in `pluginManagement`)
 **Lifecycle Phase**: `test`
 **Purpose**: Runs the JUnit Jupiter tests under `src/test/java`. Pinned so CI does not depend on the default of the runner's Maven version.
-**Configuration**: The JavaFX tests start the real JavaFX toolkit and open windows, so they need a display; CI runs Maven under `xvfb-run` on Linux.
+**Configuration**: The JavaFX tests start the real JavaFX toolkit and open windows, so they need a display; CI runs Maven under `xvfb-run` on Linux. The `argLine` starts with `@{argLine}`, which carries the JaCoCo agent, and grants native access (`--enable-native-access`) to the class path. The native profile adds `javafx.graphics`, which is a named module on Liberica NIK.
 
 ### maven-dependency-plugin
 **Version**: 3.11.0
@@ -93,12 +86,9 @@ The plugins interact during the Maven build lifecycle in the following sequence:
    └─> native-maven-plugin (GraalVM)
        └─> Compiles uber JAR to native binary during package phase
 
-4. PLATFORM PACKAGING (-Dcreate-os-specific-archive)
-   └─> os-maven-plugin (extension)
-       └─> Detects OS/architecture → sets classifier
-           └─> maven-assembly-plugin
-               └─> Creates platform-specific archive
-                   └─> Packages native binary
+4. PLATFORM PACKAGING (outside Maven, packaging/ scripts)
+   └─> build script wraps the native binary into a dmg, installer or deb
+       └─> check script installs it (the dmg: mounts it) and verifies it
 ```
 
 ## Profiles
@@ -115,32 +105,49 @@ The plugins interact during the Maven build lifecycle in the following sequence:
 - Uses `compile-no-fork` goal
 - Fallback mode disabled (fails if native compilation fails)
 - Sets `-Djava.awt.headless=false` for JavaFX support
-- Passes `--enable-native-access=javafx.graphics`: JDK 24 and later warn when JavaFX glass loads its native library. JDK 21 does not warn, and its native-image accepts the flag.
-- `src/main/resources/META-INF/native-image/net.osslabz/log-gazer/resource-config.json` registers the logback version properties in the legacy schema, because Liberica NIK 21 does not honor those two entries from `reachability-metadata.json`
+- Passes `--enable-native-access=javafx.graphics`: JDK 24 and later warn when JavaFX glass loads its native library.
+- `src/main/resources/META-INF/native-image/net.osslabz/log-gazer/resource-config.json` registers the logback version properties in the legacy schema, because Liberica NIK 21 did not honor those two entries from `reachability-metadata.json`. Not re-checked on NIK 25
 
-This profile builds the binary only. Pass `-Dcreate-os-specific-archive` as well to pack it into an archive.
+This profile builds the binary only, `target/log-gazer` (`target/log-gazer.exe` on Windows). The `packaging/` scripts turn it into a package.
 
-### Platform-specific Archive Profiles
+### windows-icon-resource
 
-These profiles activate when `-Dcreate-os-specific-archive` is passed on the command line and the OS matches. Maven ignores properties set inside the pom when activating profiles, so the native profile cannot switch them on.
+**Activation**: the `windows.icon.res` property, for example `-Dwindows.icon.res=C:/path/log-gazer.res`.
+**Purpose**: Passes the compiled icon resource to the native linker (`-H:NativeLinkerOption`), so `log-gazer.exe` carries the Log Gazer icon. `packaging/windows/compile-icon.sh <outdir>` compiles `log-gazer.rc` with the Windows SDK's `rc.exe` and prints the path to pass. Pass the property together with the native profile. Maven ignores properties set inside the pom when activating profiles, so it has to come from the command line.
 
-#### os-specific-archive-windows
-**Activation**: `create-os-specific-archive` property + Windows OS
+## Packaging
 
-#### maven-assembly-plugin
-**Version**: 3.7.1
-- Creates `.zip` archives
-- Packages the `log-gazer*.exe` native binary, plus `LICENSE`, `NOTICE` and `licenses/`
+The `packaging/` scripts run after the native build. Each platform has a build script that makes the package and a check script that installs it (the dmg: mounts it) and fails if something is wrong. The usage of each is in line 2 of the script. `<version>` is the full Maven version, for example `1.3.1-SNAPSHOT`. `packaging/common.sh` holds what they share.
 
-#### create-os-specific-mac
-**Activation**: `create-os-specific-archive` property + non-Windows OS (Linux, macOS)
+| Platform | Package | Build script | Check script |
+|----------|---------|--------------|--------------|
+| macOS | `log-gazer-<version>-macos-aarch64.dmg`, `log-gazer-<version>-macos-x86_64.dmg` | `macos/build-dmg.sh` | `macos/check-dmg.sh` |
+| Windows | `log-gazer-<version>-windows-setup.exe` | `windows/build-installer.sh` | `windows/check-installer.sh` |
+| Linux | `log-gazer_<version>_amd64.deb` | `linux/build-deb.sh` | `linux/check-deb.sh` |
 
-#### maven-assembly-plugin
-**Version**: 3.7.1
-- Creates `.tar.gz` archives
-- Packages the `log-gazer` native binary, plus `LICENSE`, `NOTICE` and `licenses/`
+- **macOS**: `build-dmg.sh <binary> <version> <aarch64|x86_64> <outdir>` stages `Log Gazer.app` from `Info.plist`, the icns icon and the notices, signs it ad hoc and writes the dmg with an `Applications` link. Needs `codesign`, `plutil` and `hdiutil`, so it runs on a Mac only. `LSMinimumSystemVersion` is the `minos` of the binary (`otool -l`), 15.0 on the CI runner. `check-dmg.sh` mounts the dmg and checks the signature, bundle id, versions, that minimum, the architecture, icon, notices and the `--version` output.
+- **Windows**: `build-installer.sh <exe> <version> <outdir>` runs Inno Setup (`log-gazer.iss`) from its default install path. The installer installs per machine under `Program Files\Log Gazer` and adds a Start menu entry and an uninstaller. `check-installer.sh` installs silently, checks the files, the shortcut, the uninstall registry key and the `--version` output, compares the icon of the installed exe with the source art (ImageMagick, RMSE limit 0.1), then uninstalls.
+- **Linux**: `build-deb.sh <binary> <version> <outdir>` builds the deb with `dpkg-deb` and fills `Depends` with `dpkg-shlibdeps`. It installs the binary to `/usr/bin`, a desktop file and the hicolor icons, and the notices to `/usr/share/doc/log-gazer` (`LICENSE` as `copyright`). A snapshot version becomes `~SNAPSHOT`, so it sorts before the release. `check-deb.sh` installs the deb with `sudo apt-get`, validates the desktop file, checks the `--version` output, notices and icons, then removes it.
 
-**Naming Convention**: `${project.artifactId}-${project.version}-${os.detected.classifier}`
+The packages are not signed. macOS gets an ad-hoc signature only because Apple Silicon refuses unsigned code.
+
+### Building a macOS package locally
+
+```bash
+./mvnw clean package -Pnative-graalvm-default-liberica-nik
+packaging/macos/build-dmg.sh target/log-gazer 1.3.1-SNAPSHOT aarch64 /tmp/package
+packaging/macos/check-dmg.sh /tmp/package/log-gazer-1.3.1-SNAPSHOT-macos-aarch64.dmg 1.3.1-SNAPSHOT
+```
+
+Use the version of the pom and `x86_64` on an Intel Mac. The check only runs `--version` and does not open a window, so start the app from the mounted dmg by hand before a release.
+
+### Intel runner
+
+The `macos-15-intel` leg passes `-Dprism.order=sw` to the Maven build. The JavaFX 25 Metal pipeline in the Liberica NIK aborts on that runner's virtual GPU (JDK-8375466), and the flag makes the JavaFX tests use the software pipeline. Drop it once a NIK ships JavaFX 26 or later.
+
+### Native-image metadata
+
+`src/main/resources/META-INF/native-image/net.osslabz/log-gazer/reachability-metadata.json` includes JNI entries for `com.sun.glass.ui.mac.MacAccessible` and its nested types. JavaFX calls them from native code on accessibility queries, and without them VoiceOver gets no answer from the native build.
 
 ## Common Build Commands
 
@@ -152,9 +159,9 @@ Compiles the code and creates both the regular JAR and uber JAR.
 
 ### Native Image Build
 ```bash
-./mvnw clean package -Pnative-graalvm-default-liberica-nik -Dcreate-os-specific-archive
+./mvnw clean package -Pnative-graalvm-default-liberica-nik
 ```
-Builds a native executable using GraalVM (requires Liberica NIK) and packs it into a platform-specific archive (`.zip` on Windows, `.tar.gz` on Linux/macOS). This is the command the release workflow runs. Leave out `-Dcreate-os-specific-archive` to build only the binary.
+Builds a native executable using GraalVM (requires Liberica NIK). The release workflow runs this command and then the packaging scripts, see Packaging.
 
 ### Run with JavaFX Plugin
 ```bash
@@ -166,10 +173,11 @@ Runs the application using the JavaFX Maven plugin.
 
 A release is dispatched on `dev` (Actions -> release -> Run workflow, optionally with an
 explicit `releaseVersion`). The workflow runs `release:prepare`, which verifies the build,
-commits and tags the version and pushes `dev`; four runners then build the native binary from
-that tag, smoke-test it with `--version` and run `archive-notices-check`, which fails the leg if
-the archive lacks `LICENSE`, `NOTICE` or `licenses/`; the GitHub release is created with all four
-archives once every leg has uploaded one; finally `main` fast-forwards to the tag.
+commits and tags the version and pushes `dev`. Four runners (`macos-15`, `macos-15-intel`,
+`windows-latest`, `ubuntu-24.04`) then build the native binary from that tag, make the package
+with the build script and run the check script on it, which installs the package and fails the
+leg if it is broken. Each leg uploads its package as `package-<os>`. The GitHub release is created
+with all four packages once every leg has uploaded one. Finally `main` fast-forwards to the tag.
 
 No Maven artifact is released: `release:perform` never runs.
 

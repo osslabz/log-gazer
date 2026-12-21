@@ -13,23 +13,31 @@ Log Gazer is a desktop log viewer. It highlights log lines by level and formats 
 
 ## Installation
 
-Each release ships one native binary per platform, built with GraalVM native-image. There is no Maven artifact and no JDK is needed to run it.
+Each release ships one native package per platform, built with GraalVM native-image. No JDK is needed. The packages are not signed, so each system warns the first time you open the app. Download from the [latest release](https://github.com/osslabz/log-gazer/releases/latest).
 
-| Platform       | Archive                                        |
-|----------------|------------------------------------------------|
-| Linux x86_64   | `log-gazer-<version>-linux-x86_64.tar.gz`      |
-| macOS arm64    | `log-gazer-<version>-osx-aarch_64.tar.gz`      |
-| macOS x86_64   | `log-gazer-<version>-osx-x86_64.tar.gz`        |
-| Windows x86_64 | `log-gazer-<version>-windows-x86_64.zip`       |
+### macOS
 
-Download the archive for your platform from the [latest release](https://github.com/osslabz/log-gazer/releases/latest), unpack it and run the binary it contains:
+Download `log-gazer-<version>-macos-aarch64.dmg` (Apple Silicon) or `log-gazer-<version>-macos-x86_64.dmg` (Intel). Open the dmg and drag `Log Gazer.app` onto `Applications`. The app needs macOS 15 or later, the macOS version the build runner uses.
+
+The app is only ad-hoc signed. Open it once and let macOS refuse it. Then go to System Settings > Privacy & Security, choose "Open Anyway" and confirm.
+
+An older `/Applications/log-gazer.app` has the same bundle id as `Log Gazer.app`. Remove it after installing the new one.
+
+### Windows
+
+Download `log-gazer-<version>-windows-setup.exe` and run it. Windows SmartScreen shows "Windows protected your PC". Choose "More info", then "Run anyway". The installer needs administrator rights and adds a Start menu entry and an uninstaller.
+
+### Linux
+
+Download `log-gazer_<version>_amd64.deb` and install it. It needs Ubuntu 24.04 or later, or Debian 13 or later, because of the library names:
 
 ```bash
-tar xzf log-gazer-1.3.0-osx-aarch_64.tar.gz
-./log-gazer-1.3.0-osx-aarch_64/log-gazer
+sudo apt install ./log-gazer_<version>_amd64.deb
 ```
 
-On Windows the zip holds `log-gazer.exe` in the same layout. `log-gazer --version` prints the version and exits.
+This adds `log-gazer` to the application menu and to `PATH`. Remove it with `sudo apt remove log-gazer`.
+
+`log-gazer --version` prints the version and exits.
 
 ## Limitations
 - The whole file is loaded and kept in memory. The viewer is not optimized for very large files.
