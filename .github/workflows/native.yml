@@ -1,0 +1,109 @@
+name: native
+
+# One native binary per platform. release.yml calls it with the tag; dispatched by hand it builds
+# the dispatched ref, so a branch can prove its native legs without a release.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The tag to build.
+        required: true
+        type: string
+  workflow_dispatch:
+
+jobs:
+  native:
+    strategy:
+      # A failing leg leaves the others to finish: the tag is already pushed, so a flaky runner
+      # costs one re-run of that leg, not the whole matrix.
+      fail-fast: false
+      matrix:
+        # macos-15 is aarch_64, macos-15-intel is x86_64. GitHub ends macos-15-intel in August 2027.
+        os: [macos-15, macos-15-intel, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    # The slowest leg measured 7 m 5 s (macos-15-intel, run 35081586000).
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      # The tag, not dev: the binaries must come from the commit the release names. Shallow is
+      # enough, nothing in this build reads history.
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: install-libs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get -y install libxtst-dev libharfbuzz-dev libgtk-3-dev libpango1.0-dev libatk1.0-dev libgl1-mesa-dev libx11-dev libfreetype6-dev libfontconfig1-dev
+
+      # No `cache: maven`: the tag pom carries a unique version, so the key never hits, and the
+      # two macOS legs would share one key with no architecture in it (ci-audit 2.5).
+      - name: setup-graalvm
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
+        with:
+          distribution: 'liberica'
+          # On JDK 24+ Liberica NIK reports the image as dynamically linked, so AWT loads
+          # libawt_lwawt.dylib next to the binary and the macOS app dies on start (F-27).
+          java-version: '21'
+          java-package: 'jdk+fx'
+
+      - name: show-paths
+        run: |
+          echo "GRAALVM_HOME: $GRAALVM_HOME"
+          echo "JAVA_HOME: $JAVA_HOME"
+          java --version
+          if [ "$RUNNER_OS" = Windows ]; then "$GRAALVM_HOME/bin/native-image.cmd" --version; else native-image --version; fi
+
+      - name: maven-build-verify
+        run: |
+          if [ -x ./mvnw ]; then maven=(./mvnw); else maven=(mvn); fi
+          # the JavaFX tests need a display, which Linux runners only get from xvfb
+          if [ "$RUNNER_OS" = Linux ]; then maven=(xvfb-run -a "${maven[@]}"); fi
+          "${maven[@]}" --batch-mode --no-transfer-progress -Pnative-graalvm-default-liberica-nik -Dcreate-os-specific-archive clean package
+
+      # A binary that builds but does not start has shipped before (F-27); catch that before the
+      # release exists. No platform starts the GUI here: CI runners have no GPU, and the image's
+      # software pipeline doesn't initialise either, so the GUI start is verified on a developer
+      # machine instead.
+      - name: native-smoke-check
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then binary=./target/log-gazer.exe; else binary=./target/log-gazer; fi
+          "$binary" --version
+
+      - name: archive-notices-check
+        run: |
+          status=0
+          for archive in target/log-gazer*.zip target/log-gazer*.tar.gz; do
+            [ -e "$archive" ] || continue
+            case "$archive" in
+              *.zip) entries=$(jar tf "$archive" | tr -d '\r') ;;
+              *) entries=$(tar -tzf "$archive") ;;
+            esac
+            for required in LICENSE NOTICE; do
+              grep -Eq "^([^/]+/)?$required$" <<<"$entries" || { echo "$archive lacks $required"; status=1; }
+            done
+            grep -Eq '^([^/]+/)?licenses/.' <<<"$entries" || { echo "$archive lacks licenses/"; status=1; }
+          done
+          exit $status
+
+      # The archives wait here until every leg has one, so the release never appears with a
+      # platform missing.
+      - name: upload-archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.os }}
+          path: |
+            target/log-gazer*.tar.gz
+            target/log-gazer*.zip
+          if-no-files-found: error
