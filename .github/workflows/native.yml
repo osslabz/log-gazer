@@ -53,10 +53,8 @@ jobs:
         uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
         with:
           distribution: 'liberica'
-          # On JDK 24+ Liberica NIK reports the image as dynamically linked, so AWT loads
-          # libawt_lwawt.dylib next to the binary and the macOS app dies on start (F-27).
-          # setup-graalvm misses NIK 21.0.13's four-part asset names (graalvm/setup-graalvm#253).
-          java-version: '21.0.12'
+          # setup-graalvm skips NIK's four-part tags such as 25.0.5.1 (graalvm/setup-graalvm#253).
+          java-version: '25.0.4'
           java-package: 'jdk+fx'
 
       - name: show-paths
@@ -71,9 +69,10 @@ jobs:
           if [ -x ./mvnw ]; then maven=(./mvnw); else maven=(mvn); fi
           # the JavaFX tests need a display, which Linux runners only get from xvfb
           if [ "$RUNNER_OS" = Linux ]; then maven=(xvfb-run -a "${maven[@]}"); fi
-          "${maven[@]}" --batch-mode --no-transfer-progress -Pnative-graalvm-default-liberica-nik -Dcreate-os-specific-archive clean package
+          # JDK-8375466 (fixed in JavaFX 26 by openjdk/jfx#2061): NIK's bundled JavaFX 25 Metal aborts on the Intel runner's virtual GPU; drop once a NIK carries JavaFX 26+.
+          "${maven[@]}" --batch-mode --no-transfer-progress ${{ matrix.os == 'macos-15-intel' && '-Dprism.order=sw' || '' }} -Pnative-graalvm-default-liberica-nik -Dcreate-os-specific-archive clean package
 
-      # A binary that builds but does not start has shipped before (F-27); catch that before the
+      # A binary that builds but does not start has shipped before; catch that before the
       # release exists. No platform starts the GUI here: CI runners have no GPU, and the image's
       # software pipeline doesn't initialise either, so the GUI start is verified on a developer
       # machine instead.

@@ -11,7 +11,7 @@ JavaFX
   Source: https://openjdk.java.net/projects/openjfx/
   License text: licenses/runtime
 
-Liberica Native Image Kit for Java 21 (jdk+fx)
+Liberica Native Image Kit 25.0.4 for Java 25 (jdk+fx)
   The OpenJDK class library and GraalVM Native Image, compiled into the binary.
   License: GPL-2.0 with the Classpath Exception
   Copyright: files distributed by Oracle America, Inc. and/or its affiliates

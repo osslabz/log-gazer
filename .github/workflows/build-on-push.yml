@@ -42,10 +42,7 @@ jobs:
       - name: setup-jdk
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          # On JDK 24+ Liberica NIK reports the image as dynamically linked, so AWT loads
-          # libawt_lwawt.dylib next to the binary and the macOS app dies on start (F-27).
-          # The release builds with NIK 21, and this build stays with it.
-          java-version: 21
+          java-version: 25
           distribution: 'temurin'
           cache: maven
           # A Dependabot branch's poms miss the cache, and the entry it would save is readable

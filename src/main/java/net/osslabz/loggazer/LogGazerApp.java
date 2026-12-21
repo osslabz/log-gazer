@@ -66,8 +66,6 @@ public class LogGazerApp extends Application {
     @Override
     public void start(Stage primaryStage) {
 
-        AppIcon.setTaskbarIcon();
-
         primaryStage.setTitle(LOG_GAZER);
 
         WindowUtils.resizeAndPosition(primaryStage);

@@ -4,10 +4,7 @@ This document explains the Maven build configuration for log-gazer, detailing th
 
 ## Prerequisites
 
-- **JDK 21** (Temurin or Liberica NIK for native builds). Not a later one: on JDK 24+ Liberica
-  NIK reports the image as dynamically linked, so AWT loads `libawt_lwawt.dylib` next to the
-  binary and the macOS app dies on start. JavaFX stays on the 21 line for the same
-  reason; its 25 class files need Java 23+.
+- **JDK 25** (Temurin or Liberica NIK for native builds). JavaFX is on the 27 line, which needs Java 25.
 - **Maven 3.9+**
 
 ## Build Extensions
@@ -31,8 +28,8 @@ The following plugins run during the build; most are bound to a standard Maven l
 ### maven-compiler-plugin
 **Version**: 3.13.0
 **Lifecycle Phase**: `compile`
-**Purpose**: Compiles Java source code to bytecode using Java 21.
-**Configuration**: Uses the `maven.compiler.release` property set to Java 21.
+**Purpose**: Compiles Java source code to bytecode using Java 25.
+**Configuration**: Uses the `maven.compiler.release` property set to Java 25.
 
 ### maven-surefire-plugin
 **Version**: 3.5.4 (pinned in `pluginManagement`)
@@ -82,7 +79,7 @@ The plugins interact during the Maven build lifecycle in the following sequence:
 ```
 1. COMPILE PHASE
    └─> maven-compiler-plugin
-       └─> Compiles Java sources (Java 21)
+       └─> Compiles Java sources (Java 25)
 
 2. PACKAGE PHASE
    ├─> maven-jar-plugin
@@ -187,7 +184,7 @@ Rehearse the version locally, without touching the remote:
 
 ## Key Properties
 
-- `osslabz.java.version`: 21
+- `osslabz.java.version`: 25
 - `mainClass`: net.osslabz.loggazer.LogGazerApp (native image, `javafx:run`)
 - `jarMainClass`: net.osslabz.loggazer.AppStarter (JAR manifests)
 - `project.build.outputTimestamp`: 2024-12-02T20:20:06Z (for reproducible builds)
