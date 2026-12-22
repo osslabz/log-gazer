@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
-# usage: check-dmg.sh <dmg> <version>   (full Maven version, e.g. 1.3.1-SNAPSHOT)
+# usage: check-dmg.sh [--launch] <dmg> <version>   (full Maven version, e.g. 1.3.1-SNAPSHOT)
+# --launch also starts the app and quits it; it needs a GPU, which CI runners lack.
 set -euo pipefail
 # shellcheck source=../common.sh source-path=SCRIPTDIR
 source "$(dirname "$0")/../common.sh"
 
-[[ $# -eq 2 ]] || fail "usage: check-dmg.sh <dmg> <version>"
+launch=
+if [[ ${1:-} == --launch ]]; then
+    launch=1
+    shift
+fi
+[[ $# -eq 2 ]] || fail "usage: check-dmg.sh [--launch] <dmg> <version>"
 dmg=$1 expected=$2
 [[ -f $dmg ]] || fail "no such file: $dmg"
 
-mnt=$(mktemp -d)
+mnt=$(cd "$(mktemp -d)" && pwd -P)
 attached=
+pid=
 cleanup() {
+    [[ -z $pid ]] || kill -9 "$pid" 2>/dev/null || true
     [[ -z $attached ]] || hdiutil detach "$mnt" -quiet || hdiutil detach -force "$mnt" -quiet || true
     rmdir "$mnt" 2>/dev/null || true
 }
@@ -53,5 +61,32 @@ esac
 [[ $(lipo -archs "$binary") == "$lipo_arch" ]] || fail "binary is not $lipo_arch, as the name of $dmg says"
 
 require_version "$binary" "$expected"
+
+if [[ -n $launch ]]; then
+    # Quitting must end the process; LogGazerApp.main works around a Liberica NIK run-loop hang.
+    open -a "$app"
+    for _ in {1..60}; do
+        pid=$(pgrep -fx "$binary") && break
+        sleep 0.5
+    done
+    [[ -n $pid ]] || fail "Log Gazer did not start"
+    window_count() {
+        osascript -l JavaScript -e "ObjC.import('CoreGraphics');
+            const windows = ObjC.deepUnwrap(ObjC.castRefToObject(\$.CGWindowListCopyWindowInfo(\$.kCGWindowListOptionOnScreenOnly, 0)));
+            windows.filter(w => w.kCGWindowOwnerPID === $pid).length"
+    }
+    for _ in {1..60}; do
+        [[ $(window_count) -gt 0 ]] && break
+        sleep 0.5
+    done
+    [[ $(window_count) -gt 0 ]] || fail "Log Gazer opened no window"
+    osascript -e 'ignoring application responses' -e "tell application \"$app\" to quit" -e 'end ignoring'
+    for _ in {1..20}; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    ! kill -0 "$pid" 2>/dev/null || fail "Log Gazer kept running after quit"
+    pid=
+fi
 
 echo "check-dmg: $dmg ok"

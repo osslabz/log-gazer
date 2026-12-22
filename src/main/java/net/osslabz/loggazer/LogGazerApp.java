@@ -53,6 +53,8 @@ public class LogGazerApp extends Application {
         }
 
         launch(LogGazerApp.class, args);
+        // Liberica NIK's macOS terminateRunLoop may stop glass's nested run loop, which leaves the process running.
+        System.exit(0);
     }
 
     static boolean isVersionOption(String param) {

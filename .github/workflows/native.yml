@@ -89,8 +89,8 @@ jobs:
 
       # A binary that builds but does not start has shipped before; catch that before the
       # release exists. The checks run `--version`: CI runners have no GPU, and the image's
-      # software pipeline doesn't initialise either, so the GUI start is verified on a developer
-      # machine instead.
+      # software pipeline doesn't initialise either, so the GUI start and quit are verified on a
+      # developer machine instead, with `check-dmg.sh --launch` on macOS.
       - name: package-macos
         if: runner.os == 'macOS'
         run: |
