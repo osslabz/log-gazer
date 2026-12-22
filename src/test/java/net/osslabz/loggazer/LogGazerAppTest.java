@@ -10,9 +10,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import javafx.collections.ListChangeListener;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -60,6 +63,18 @@ class LogGazerAppTest {
     @AfterEach
     void closeApp() throws Exception {
         runOnFxThread(() -> this.stage.close());
+    }
+
+    @Test
+    void opensEachFileGivenOnCommandLine() throws Exception {
+        String first = write("first.log", "2025-01-01 INFO first\n").getPath();
+        String second = write("second.log", "2025-01-01 INFO second\n").getPath();
+
+        List<Tab> tabs = awaitAddedTabs(2, () -> this.app.openFiles(List.of(first, second)));
+
+        assertEquals(
+                Set.of("first.log", "second.log"),
+                tabs.stream().map(Tab::getText).collect(Collectors.toSet()));
     }
 
     @Test
@@ -234,21 +249,27 @@ class LogGazerAppTest {
     }
 
     private Tab open(File file) throws Exception {
-        CompletableFuture<Tab> openedTab = new CompletableFuture<>();
+        return awaitAddedTabs(1, () -> this.app.openFileInNewTab(file)).getFirst();
+    }
+
+    private List<Tab> awaitAddedTabs(int count, Runnable opener) throws Exception {
+        List<Tab> added = new ArrayList<>();
+        CompletableFuture<List<Tab>> allAdded = new CompletableFuture<>();
         ListChangeListener<Tab> tabAdded = change -> {
             while (change.next()) {
-                if (change.wasAdded()) {
-                    openedTab.complete(change.getAddedSubList().getFirst());
-                }
+                added.addAll(change.getAddedSubList());
+            }
+            if (added.size() >= count) {
+                allAdded.complete(List.copyOf(added));
             }
         };
         runOnFxThread(() -> {
             tabPane().getTabs().addListener(tabAdded);
-            this.app.openFileInNewTab(file);
+            opener.run();
         });
-        Tab tab = openedTab.get(FxTestUtils.TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        List<Tab> tabs = allAdded.get(FxTestUtils.TIMEOUT_SECONDS, TimeUnit.SECONDS);
         runOnFxThread(() -> tabPane().getTabs().removeListener(tabAdded));
-        return tab;
+        return tabs;
     }
 
     private TabPane tabPane() {

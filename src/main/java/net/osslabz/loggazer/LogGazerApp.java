@@ -3,6 +3,7 @@ package net.osslabz.loggazer;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javafx.application.Application;
@@ -93,7 +94,16 @@ public class LogGazerApp extends Application {
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        // getParameters().getUnnamed()
+        // null when start() runs without launch(), as the tests call it
+        Parameters parameters = getParameters();
+        if (parameters != null) {
+            openFiles(parameters.getUnnamed());
+        }
+    }
+
+    void openFiles(List<String> paths) {
+
+        paths.forEach(path -> openFileInNewTab(new File(path)));
     }
 
     private TabContent getCurrentTabContent() {
