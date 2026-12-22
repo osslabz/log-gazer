@@ -15,6 +15,7 @@ Compression=lzma2
 SolidCompression=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
+ChangesAssociations=yes
 
 [Files]
 Source: "{#SourceDir}\log-gazer.exe"; DestDir: "{app}"
@@ -24,3 +25,15 @@ Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: recursesubd
 
 [Icons]
 Name: "{autoprograms}\Log Gazer"; Filename: "{app}\log-gazer.exe"
+
+; Open with only: never write the default value of .log or .txt, that stays the user's choice.
+[Registry]
+Root: HKA; Subkey: "Software\Classes\Applications\log-gazer.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Log Gazer"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\log-gazer.exe\shell\open\command"; ValueType: string; ValueData: """{app}\log-gazer.exe"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\Applications\log-gazer.exe\SupportedTypes"; ValueType: string; ValueName: ".log"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\log-gazer.exe\SupportedTypes"; ValueType: string; ValueName: ".txt"; ValueData: ""
+; OpenWithProgids takes a ProgID, so the ProgID carries the open command too.
+Root: HKA; Subkey: "Software\Classes\LogGazer.TextFile"; ValueType: none; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\LogGazer.TextFile\shell\open\command"; ValueType: string; ValueData: """{app}\log-gazer.exe"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.log\OpenWithProgids"; ValueType: string; ValueName: "LogGazer.TextFile"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.txt\OpenWithProgids"; ValueType: string; ValueName: "LogGazer.TextFile"; ValueData: ""; Flags: uninsdeletevalue

@@ -8,6 +8,20 @@ source "$(dirname "$0")/../common.sh"
 # The limit separates our icon (0 on CI) from a generic exe icon.
 icon_rmse_limit=0.1
 app_id='{6B0C1E52-6F3A-4C77-9E57-0F8E5B3A5C11}'
+open_with_prog_id=LogGazer.TextFile
+app_key='Software\Classes\Applications\log-gazer.exe'
+extensions=(.log .txt)
+
+# Prints a HKLM value from the 64-bit view (the installer runs in 64-bit mode); name '' is the default value.
+# Exits 1 when the key or the value is absent.
+reg_get() {
+    local out
+    out=$(powershell -NoProfile -Command "\$k = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine','Registry64').OpenSubKey('$1'); if (-not \$k) { exit 1 }; \$v = \$k.GetValue('$2', \$null); if (\$null -eq \$v) { exit 1 }; [Console]::Out.Write(\$v)") || return 1
+    printf '%s' "${out%$'\r'}"
+}
+
+# Absent counts as empty: the check is that installing and uninstalling never changes the default.
+ext_default() { reg_get "Software\\Classes\\$1" '' || true; }
 
 [[ $# -eq 2 ]] || fail "usage: check-installer.sh <setup.exe> <version>"
 setup=$1 expected=$2
@@ -24,6 +38,9 @@ cleanup() {
     rm -rf "$work"
 }
 trap cleanup EXIT
+
+declare -A default_before
+for ext in "${extensions[@]}"; do default_before[$ext]=$(ext_default "$ext"); done
 
 # Start-Process -Wait: the installer is a GUI program, so bash would not wait for it.
 install_log=$(cygpath -w "$work/install.log")
@@ -47,6 +64,18 @@ powershell -NoProfile -Command "if (-not (Test-Path \"\$env:ProgramData\\Microso
 powershell -NoProfile -Command "if (-not (Test-Path 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${app_id}_is1')) { exit 1 }" \
     || fail "uninstall registry key for $app_id missing"
 
+expected_command="\"$(cygpath -w "$installed")\\log-gazer.exe\" \"%1\""
+for key in "$app_key" "Software\\Classes\\$open_with_prog_id"; do
+    [[ $(reg_get "$key\\shell\\open\\command" '') == "$expected_command" ]] \
+        || fail "open command of HKLM\\$key is not $expected_command"
+done
+for ext in "${extensions[@]}"; do
+    reg_get "$app_key\\SupportedTypes" "$ext" >/dev/null || fail "$ext missing in SupportedTypes of $app_key"
+    reg_get "Software\\Classes\\$ext\\OpenWithProgids" "$open_with_prog_id" >/dev/null \
+        || fail "$ext does not list $open_with_prog_id in OpenWithProgids"
+    [[ $(ext_default "$ext") == "${default_before[$ext]}" ]] || fail "installing changed the default program of $ext"
+done
+
 powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; [System.Drawing.Icon]::ExtractAssociatedIcon('$(cygpath -w "$exe")').ToBitmap().Save('$(cygpath -w "$work/exe-icon.png")')" \
     || fail "cannot extract the icon of $exe"
 magick "$packaging_repo_root/src/main/resources/icon/icon-1024.png" -resize 32x32 "$work/expected-32.png"
@@ -64,5 +93,14 @@ uninstall
 for _ in {1..30}; do [[ -d $installed ]] || break; sleep 1; done
 [[ ! -d $installed ]] || fail "install dir $installed still exists after uninstall"
 installed=
+
+for ext in "${extensions[@]}"; do
+    ! reg_get "Software\\Classes\\$ext\\OpenWithProgids" "$open_with_prog_id" >/dev/null \
+        || fail "$ext still lists $open_with_prog_id in OpenWithProgids after uninstall"
+    [[ $(ext_default "$ext") == "${default_before[$ext]}" ]] || fail "uninstalling changed the default program of $ext"
+done
+for key in "$app_key" "Software\\Classes\\$open_with_prog_id"; do
+    ! reg_get "$key\\shell\\open\\command" '' >/dev/null || fail "HKLM\\$key still registered after uninstall"
+done
 
 echo "check-installer: $setup ok"
