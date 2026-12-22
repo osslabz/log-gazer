@@ -15,6 +15,8 @@ Log Gazer is a desktop log viewer. It highlights log lines by level and formats 
 
 Each release ships one native package per platform, built with GraalVM native-image. No JDK is needed. The packages are not signed, so each system warns the first time you open the app. Download from the [latest release](https://github.com/osslabz/log-gazer/releases/latest).
 
+On every system, Log Gazer appears under "Open with" for log and text files. It is never made the default app.
+
 ### macOS
 
 Download `log-gazer-<version>-macos-aarch64.dmg` (Apple Silicon) or `log-gazer-<version>-macos-x86_64.dmg` (Intel). Open the dmg and drag `Log Gazer.app` onto `Applications`. The app needs macOS 15 or later, the macOS version the build runner uses.

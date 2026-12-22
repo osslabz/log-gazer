@@ -2,8 +2,9 @@
 Type=Application
 Name=Log Gazer
 Comment=Log file viewer
-Exec=log-gazer
+Exec=log-gazer %F
 Icon=log-gazer
 Terminal=false
 Categories=Development;Utility;
+MimeType=text/plain;
 StartupWMClass=net.osslabz.loggazer.LogGazerApp
