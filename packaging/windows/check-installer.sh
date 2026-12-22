@@ -34,6 +34,11 @@ installed="$(cygpath -u "$PROGRAMFILES")/Log Gazer"
 exe="$installed/log-gazer.exe"
 [[ -f $exe ]] || fail "log-gazer.exe missing in $installed"
 
+# PE optional-header Subsystem: a console program (3) opens a console window next to the app.
+pe_offset=$(od -An -tu4 -j60 -N4 "$exe" | tr -d ' ')
+subsystem=$(od -An -tu2 -j$((pe_offset + 92)) -N2 "$exe" | tr -d ' ')
+[[ $subsystem == 2 ]] || fail "log-gazer.exe has PE subsystem $subsystem, expected 2 (Windows GUI)"
+
 require_version "$exe" "$expected"
 require_notices "$installed" 2>&1 || fail "license files missing in $installed"
 

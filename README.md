@@ -37,7 +37,7 @@ sudo apt install ./log-gazer_<version>_amd64.deb
 
 This adds `log-gazer` to the application menu and to `PATH`. Remove it with `sudo apt remove log-gazer`.
 
-`log-gazer --version` prints the version and exits.
+`log-gazer --version` prints the version and exits. On Windows the app is a GUI program, so the version shows only when the output is redirected, for example `log-gazer --version | more`.
 
 ## Limitations
 - The whole file is loaded and kept in memory. The viewer is not optimized for very large files.
