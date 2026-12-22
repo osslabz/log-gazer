@@ -36,6 +36,15 @@ plist_value() { /usr/libexec/PlistBuddy -c "Print:$1" "$plist" 2>/dev/null || tr
 [[ $(plist_value CFBundleIdentifier) == net.osslabz.loggazer ]] || fail "CFBundleIdentifier is not net.osslabz.loggazer"
 [[ $(plist_value CFBundleIconFile) == log-gazer ]] || fail "CFBundleIconFile is not log-gazer"
 
+doc_type=CFBundleDocumentTypes:0
+[[ $(plist_value "$doc_type:CFBundleTypeRole") == Viewer ]] || fail "$doc_type:CFBundleTypeRole is not Viewer"
+# Alternate keeps Log Gazer in Open With without making it the double-click default.
+[[ $(plist_value "$doc_type:LSHandlerRank") == Alternate ]] || fail "$doc_type:LSHandlerRank is not Alternate"
+content_types=$(plist_value "$doc_type:LSItemContentTypes")
+for type in public.log public.plain-text; do
+    grep -qx "[[:space:]]*$type" <<<"$content_types" || fail "$doc_type:LSItemContentTypes lacks $type"
+done
+
 resources="$app/Contents/Resources"
 [[ -f $resources/log-gazer.icns ]] || fail "Contents/Resources/log-gazer.icns missing"
 require_notices "$resources" 2>&1 || fail "license files missing in Contents/Resources"

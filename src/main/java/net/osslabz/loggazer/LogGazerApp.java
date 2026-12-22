@@ -52,6 +52,7 @@ public class LogGazerApp extends Application {
             System.exit(0);
         }
 
+        GlassOpenUrlsPatch.install();
         launch(LogGazerApp.class, args);
         // Liberica NIK's macOS terminateRunLoop may stop glass's nested run loop, which leaves the process running.
         System.exit(0);
@@ -95,6 +96,7 @@ public class LogGazerApp extends Application {
 
         primaryStage.setScene(scene);
         primaryStage.show();
+        OpenFilesHandler.install(this::openFiles);
 
         // null when start() runs without launch(), as the tests call it
         Parameters parameters = getParameters();

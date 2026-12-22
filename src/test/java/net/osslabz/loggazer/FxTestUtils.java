@@ -1,5 +1,6 @@
 package net.osslabz.loggazer;
 
+import com.sun.glass.ui.Application;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -63,6 +64,15 @@ final class FxTestUtils {
         callOnFxThread(() -> {
             action.run();
             return null;
+        });
+    }
+
+    // going through null stops glass replaying its launch files to a handler that already skipped them
+    static void restoreEventHandler(Application.EventHandler handler) throws Exception {
+        runOnFxThread(() -> {
+            Application glass = Application.GetApplication();
+            glass.setEventHandler(null);
+            glass.setEventHandler(handler);
         });
     }
 }

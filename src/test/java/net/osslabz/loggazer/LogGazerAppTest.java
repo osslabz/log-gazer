@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.glass.ui.Application;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -63,6 +64,30 @@ class LogGazerAppTest {
     @AfterEach
     void closeApp() throws Exception {
         runOnFxThread(() -> this.stage.close());
+    }
+
+    @Test
+    void opensFilesFromOpenFilesEvent() throws Exception {
+        String first = write("first.log", "2025-01-01 INFO first\n").getPath();
+        String second = write("second.log", "2025-01-01 INFO second\n").getPath();
+
+        List<Tab> tabs = awaitAddedTabs(2, () -> {
+            Application glass = Application.GetApplication();
+            glass.getEventHandler().handleOpenFilesAction(glass, 0, new String[] {first, second});
+        });
+
+        assertEquals(
+                Set.of("first.log", "second.log"),
+                tabs.stream().map(Tab::getText).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void opensFileWhosePathHasASpace() throws Exception {
+        String path = write("my app.log", "2025-01-01 INFO spaced\n").getPath();
+
+        List<Tab> tabs = awaitAddedTabs(1, () -> this.app.openFiles(List.of(path)));
+
+        assertEquals("my app.log", tabs.getFirst().getText());
     }
 
     @Test
